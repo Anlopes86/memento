@@ -1,0 +1,3 @@
+{// Whether git is enabled.
+"git.enabled": false,
+}

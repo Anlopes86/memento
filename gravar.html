@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gravar História - Memento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">
+                <i class="bi bi-book-half me-2"></i>
+                <strong>Memento</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="bi bi-house-door me-1"></i>Início
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="biblioteca.html">
+                            <i class="bi bi-collection me-1"></i>Biblioteca
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="gravar.html">
+                            <i class="bi bi-mic me-1"></i>Gravar
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="perfil.html">
+                            <i class="bi bi-person-circle me-1"></i>Perfil
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="mb-4">Nova Gravação</h2>
+
+                <!-- Informações da Gravação -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Informações da História</h5>
+                        <form id="formGravacao">
+                            <div class="mb-3">
+                                <label class="form-label">Título da História</label>
+                                <input type="text" class="form-control" id="tituloHistoria" 
+                                       placeholder="Ex: Memórias da Vovó sobre a infância" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Entrevistado</label>
+                                    <input type="text" class="form-control" id="entrevistado" 
+                                           placeholder="Nome do entrevistado" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Entrevistador</label>
+                                    <input type="text" class="form-control" id="entrevistador" 
+                                           placeholder="Seu nome" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tags (separadas por vírgula)</label>
+                                <input type="text" class="form-control" id="tags" 
+                                       placeholder="Ex: infância, escola, família">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tipo de Gravação</label>
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="tipoGravacao" 
+                                           id="tipoAudio" value="audio" checked>
+                                    <label class="btn btn-outline-primary" for="tipoAudio">
+                                        <i class="bi bi-mic-fill me-2"></i>Áudio
+                                    </label>
+                                    <input type="radio" class="btn-check" name="tipoGravacao" 
+                                           id="tipoVideo" value="video">
+                                    <label class="btn btn-outline-primary" for="tipoVideo">
+                                        <i class="bi bi-camera-video-fill me-2"></i>Vídeo
+                                    </label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Área de Gravação -->
+                <div class="card mb-4">
+                    <div class="card-body text-center py-5">
+                        <video id="videoPreview" class="w-100 mb-3" style="max-width: 500px; display: none;"></video>
+                        <div id="audioVisualizer" class="mb-4">
+                            <canvas id="waveform" width="300" height="100" style="width: 100%; max-width: 300px;"></canvas>
+                        </div>
+                        <div id="timer" class="display-4 mb-4" style="display: none;">00:00</div>
+                        <div id="controles">
+                            <button id="btnIniciar" class="btn btn-success btn-lg" onclick="iniciarGravacao()">
+                                <i class="bi bi-record-circle me-2"></i>Iniciar Gravação
+                            </button>
+                            <button id="btnPausar" class="btn btn-warning btn-lg" onclick="pausarGravacao()" style="display: none;">
+                                <i class="bi bi-pause-circle me-2"></i>Pausar
+                            </button>
+                            <button id="btnParar" class="btn btn-danger btn-lg" onclick="pararGravacao()" style="display: none;">
+                                <i class="bi bi-stop-circle me-2"></i>Parar
+                            </button>
+                        </div>
+                        <p id="status" class="text-muted mt-3">Pronto para gravar</p>
+                    </div>
+                </div>
+
+                <!-- Guia de Perguntas -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Guia de Perguntas (Opcional)</h5>
+                        <button class="btn btn-sm btn-outline-primary" onclick="carregarModelo()">
+                            <i class="bi bi-download me-1"></i>Usar Modelo
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <textarea id="campoPerguntas" class="form-control mb-3" rows="6" placeholder="Roteiro de perguntas"></textarea>
+                        <button class="btn btn-sm btn-outline-secondary mt-3" onclick="adicionarPergunta()">
+                            <i class="bi bi-plus-circle me-1"></i>Adicionar Pergunta
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botão Salvar -->
+                <div class="mt-4 mb-5 text-center">
+                    <button id="btnSalvar" class="btn btn-primary btn-lg" onclick="salvarGravacao()" disabled>
+                        <i class="bi bi-cloud-upload me-2"></i>Salvar Gravação
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Selecionar Modelo -->
+    <div class="modal fade" id="modalSelecionarModelo" tabindex="-1" aria-labelledby="modalSelecionarModeloLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalSelecionarModeloLabel">Escolha um Modelo de Perguntas</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <button class="btn btn-outline-primary w-100 mb-2" onclick="aplicarModelo('vida')">História de Vida</button>
+            <button class="btn btn-outline-primary w-100 mb-2" onclick="aplicarModelo('infancia')">Memórias da Infância</button>
+            <button class="btn btn-outline-primary w-100 mb-2" onclick="aplicarModelo('tradicoes')">Tradições Familiares</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/gravar.js"></script>
+    <script>
+    // Preenche o campo de perguntas automaticamente ao abrir a página, se vier da dashboard
+    document.addEventListener('DOMContentLoaded', () => {
+        const perguntas = JSON.parse(localStorage.getItem('perguntasModelo') || '[]');
+        if (perguntas.length > 0) {
+            const campo = document.getElementById('campoPerguntas');
+            if (campo) {
+                campo.value = perguntas.join('\n');
+            }
+            localStorage.removeItem('perguntasModelo');
+        }
+    });
+
+    function carregarModelo() {
+        const modal = new bootstrap.Modal(document.getElementById('modalSelecionarModelo'));
+        modal.show();
+    }
+
+    function aplicarModelo(tipo) {
+        const modelos = {
+            vida: [
+                "Como foi sua infância?",
+                "Quais foram os momentos mais marcantes da sua vida?",
+                "Que conselhos você daria para as próximas gerações?"
+            ],
+            infancia: [
+                "Qual sua lembrança mais antiga?",
+                "Como era sua casa quando criança?",
+                "Quais brincadeiras você mais gostava?"
+            ],
+            tradicoes: [
+                "Quais tradições familiares você mantém até hoje?",
+                "Tem alguma receita ou costume especial na família?",
+                "Como são as festas em família?"
+            ]
+        };
+        const campo = document.getElementById('campoPerguntas');
+        if (campo) {
+            campo.value = modelos[tipo].join('\n');
+        }
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalSelecionarModelo'));
+        if (modal) modal.hide();
+    }
+    </script>
+</body>
+</html>
